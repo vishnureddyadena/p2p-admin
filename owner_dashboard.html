@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BROHOOD — My Dashboard</title>
+  <meta name="description" content="BROHOOD P2P Owner Dashboard — manage your bike fleet, wallet, earnings, and bookings in one place.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Orbitron:wght@700;800;900&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ── Owner Dashboard Layout ───────────────────── */
+    .owner-wrapper {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 68px);
+      position: relative;
+      z-index: 1;
+    }
+    .owner-main {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      min-width: 0;
+    }
+
+    @media (max-width: 1024px) {
+      .owner-wrapper { grid-template-columns: 1fr; }
+      .owner-sidebar { display: none; }
+      .owner-main { padding: 20px; }
+    }
+
+    /* ── Hero Strip ─ */
+    .hero-strip {
+      padding: 32px 36px;
+      background: linear-gradient(135deg, rgba(99,132,255,0.08) 0%, rgba(184,142,67,0.06) 100%);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-strip::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, var(--sapphire-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── Bike Cards Fleet ─ */
+    .fleet-cards {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .fleet-cards::-webkit-scrollbar { height: 4px; }
+
+    .bike-card {
+      min-width: 260px;
+      max-width: 280px;
+      padding: 20px;
+      flex-shrink: 0;
+      cursor: none;
+    }
+
+    .bike-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .bike-thumbnail {
+      width: 56px; height: 40px;
+      border-radius: 8px;
+      background: var(--glass-bg-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .accordion-toggle {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--glass-bg-hover);
+      border: 1px solid var(--glass-border);
+      cursor: none;
+      transition: var(--transition-fast);
+      color: var(--text-muted);
+    }
+    .accordion-toggle:hover { color: var(--text-primary); }
+    .accordion-toggle.open { transform: rotate(180deg); color: var(--sapphire); }
+
+    /* ── Request Cards ─ */
+    .request-card {
+      padding: 20px;
+      border-left: 3px solid transparent;
+      transition: var(--transition-smooth);
+    }
+    .request-card:hover { border-left-color: var(--sapphire); }
+    .request-card.expiring { border-left-color: var(--amber); }
+
+    /* ── Wallet Card ─ */
+    .wallet-card {
+      border: 1px solid var(--gold-glow) !important;
+      background: linear-gradient(135deg, rgba(184,142,67,0.06) 0%, var(--glass-bg) 100%) !important;
+    }
+
+    /* ── Withdraw Panel ─ */
+    .withdraw-panel {
+      background: var(--glass-bg-hover);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+
+    /* ── Quick Actions Strip ─ */
+    .quick-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .quick-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      min-width: 100px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      cursor: none;
+      transition: var(--transition-smooth);
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .quick-action-btn:hover {
+      transform: translateY(-2px);
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-hover);
+      color: var(--text-primary);
+      box-shadow: var(--glass-shadow);
+    }
+    .quick-action-btn .qa-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--glass-bg-hover);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* ── IoT Row ─ */
+    .iot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .iot-row:last-child { border-bottom: none; }
+
+    /* ── Payout steps ─ */
+    .payout-steps {
+      display: flex;
+      align-items: center;
+      padding: 16px 0;
+    }
+
+    /* ── Rating stars ─ */
+    .rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    /* ── Sparkline wrapper ─ */
+    .sparkline-wrap {
+      margin: 12px 0;
+    }
+
+    /* ── Tx row breakdown ─ */
+    .tx-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      cursor: none;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-row:hover { opacity: 0.85; }
+
+    .tx-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tx-icon-credit  { background: var(--emerald-glow); color: var(--emerald); }
+    .tx-icon-debit   { background: var(--glass-bg-hover); color: var(--text-muted); }
+    .tx-icon-payout  { background: var(--sapphire-glow); color: var(--sapphire); }
+
+    .tx-amount-credit { color: var(--emerald); font-weight: 700; }
+    .tx-amount-debit  { color: var(--text-secondary); font-weight: 600; }
+
+    /* ── Map thumb placeholder ─ */
+    .map-thumb {
+      width: 80px; height: 52px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(99,132,255,0.15), rgba(99,132,255,0.05));
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ── Add Bike Modal ─ */
+    .owner-modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .owner-modal-overlay.open { opacity: 1; pointer-events: all; }
+    .owner-modal {
+      width: 100%; max-width: 540px;
+      padding: 32px;
+      border-radius: 20px;
+      transform: scale(0.92) translateY(20px);
+      transition: var(--transition-smooth);
+    }
+    .owner-modal-overlay.open .owner-modal { transform: scale(1) translateY(0); }
+
+    /* ── Section tags ─ */
+    .section-card { padding: 28px; }
+
+    /* ── Two column grid ─ */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── Riding timer ─ */
+    .riding-timer {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--sapphire);
+      background: var(--sapphire-glow);
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    /* ── Countdown badge ─ */
+    .countdown-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--amber-glow);
+      color: var(--amber);
+      font-family: var(--font-mono);
+    }
+    .countdown-badge.urgent {
+      background: rgba(239,68,68,0.2);
+      color: var(--danger);
+      animation: pulseBadge 1s ease-in-out infinite;
+    }
+
+    /* ── Booking active row ─ */
+    .booking-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .booking-row:last-child { border-bottom: none; }
+
+    /* ── Inline decline reason ─ */
+    .decline-area {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+    .decline-area.open { max-height: 120px; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes slideOut {
+      to { transform: translateX(-100%) scale(0.9); opacity: 0; max-height: 0; padding: 0; margin: 0; }
+    }
+
+    /* ── Earnings heading ─ */
+    .earnings-big {
+      font-family: var(--font-serif);
+      font-size: 3rem;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    /* ── Sidebar nav ─ */
+    .owner-sidebar {
+      width: 260px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border-right: 1px solid var(--glass-border);
+      padding: 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: sticky;
+      top: 68px;
+      height: calc(100vh - 68px);
+      overflow-y: auto;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body class="dark-theme">
+
+  <!-- Custom Cursor -->
+  <div class="custom-cursor" id="custom-cursor"></div>
+  <div class="custom-cursor-ring" id="custom-cursor-ring"></div>
+
+  <!-- Ambient Background -->
+  <div class="ambient-mesh">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+  <div class="parallax-grid-lines"></div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ══════════════════════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════════════════════ -->
+  <nav class="navbar page-content" style="z-index:201;">
+    <div class="navbar-brand">
+      <span class="brand-logo">BROHOOD</span>
+      <span class="badge" style="background:var(--sapphire-glow);color:var(--sapphire);font-size:0.68rem;letter-spacing:0.1em;font-family:var(--font-mono);">OWNER</span>
+    </div>
+    <div class="navbar-actions">
+      <div class="flex items-center gap-12">
+        <div style="text-align:right;line-height:1.2;">
+          <div style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);" id="owner-name-nav">Vishnu R.</div>
+          <div style="font-size:0.7rem;color:var(--emerald);display:flex;align-items:center;gap:4px;" id="verify-status-nav">
+            <i data-lucide="check-circle" style="width:11px;height:11px;"></i> Verified Owner
+          </div>
+        </div>
+        <div class="user-avatar-sm" id="owner-avatar-nav" style="width:38px;height:38px;font-size:0.9rem;background:linear-gradient(135deg,var(--emerald),var(--sapphire));border:none;">V</div>
+      </div>
+      <button class="theme-orb theme-toggle-btn" aria-label="Toggle theme">
+        <i data-lucide="sun" class="theme-icon" style="width:18px;height:18px;"></i>
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="showToastMsg('Logging out...','','info')">
+        <i data-lucide="log-out" style="width:14px;height:14px;"></i> Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════
+       MAIN LAYOUT
+  ══════════════════════════════════════════════════════ -->
+  <div class="owner-wrapper page-content stagger-1">
+
+    <!-- SIDEBAR -->
+    <aside class="owner-sidebar">
+      <div class="sidebar-section-label">My Dashboard</div>
+      <a href="#hero" class="sidebar-item active" onclick="setActive(this)">
+        <i data-lucide="home" style="width:16px;height:16px;"></i>
+        Overview
+      </a>
+      <a href="#fleet" class="sidebar-item" onclick="setActive(this)">
+        <i data-lucide="bike" style="width:16px;height:16px;"></i>
+        My Bikes
+      </a>
+      <div class="sidebar-section-label">Finance</div>
+      <a href="./admin.html#wallet" class="sidebar-item">
+        <i data-lucide="wallet" style="width:16px;height:16px;"></i>
+        Wallet
+      </a>
+
+      <!-- Wallet Quick Peek -->
+      <div style="margin-top:auto;padding:16px 12px 0;">
+        <div class="glass-panel" style="padding:16px;border-radius:12px;border-color:var(--gold-glow);">
+          <div style="font-size:0.7rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.06em;">Available Balance</div>
+          <div style="font-family:var(--font-serif);font-size:1.6rem;font-style:italic;font-weight:700;margin-top:4px;" id="sidebar-balance">₹4,820</div>
+          <a href="./admin.html#wallet" class="btn btn-gold btn-sm w-full" style="margin-top:10px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;">
+            <i data-lucide="arrow-up-right" style="width:13px;height:13px;"></i>
+            Withdraw
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="owner-main">
+
+      <!-- ══ 4.1 HERO STRIP ══════════════════════════ -->
+      <section id="hero">
+        <!-- Verification Banner (sessionStorage-dismissible) -->
+        <div class="verify-banner" id="verify-banner" style="display:none;">
+          <div class="flex items-center gap-12">
+            <i data-lucide="alert-triangle" style="width:20px;height:20px;color:var(--amber);flex-shrink:0;"></i>
+            <div>
+              <div style="font-weight:600;font-size:0.88rem;color:var(--amber);">Verification Incomplete</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">Complete phone and bank verification to start accepting bookings.</div>
+            </div>
+          </div>
+          <button class="banner-close" onclick="dismissBanner()">
+            <i data-lucide="x" style="width:14px;height:14px;"></i>
+          </button>
+        </div>
+
+        <div class="hero-strip glass-panel page-content stagger-2">
+          <div class="card-border-shimmer"></div>
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+            <div>
+              <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;" id="greeting-label">Good Morning</div>
+              <h1 style="font-family:var(--font-serif);font-size:2rem;font-weight:700;margin-top:4px;">
+                <span id="owner-name">Vishnu Raj</span>
+                <span style="margin-left:12px;vertical-align:middle;">
+                  <span id="verify-badge" style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;padding:4px 10px;border-radius:20px;background:var(--emerald-glow);color:var(--emerald);font-family:var(--font-sans);font-weight:600;cursor:pointer;" onclick="window.location.hash='#profile'">
+                    <i data-lucide="check-circle" style="width:12px;height:12px;"></i> Verified Owner
+                  </span>
+                </span>
+              </h1>
+              <div style="margin-top:14px;padding:12px 16px;background:var(--glass-bg-hover);border-radius:10px;border:1px solid var(--glass-border);font-size:0.88rem;color:var(--text-secondary);" id="status-line">
+                Loading live status...
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">Today's Earnings</div>
+              <div class="earnings-big" style="margin-top:4px;" id="hero-earnings">₹1,240</div>
+              <div style="font-size:0.78rem;color:var(--emerald);margin-top:4px;">
+                <i data-lucide="trending-up" style="width:12px;height:12px;display:inline;"></i> ▲18% vs yesterday
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ 4.2 BIKE STATUS FLEET ═══════════════════ -->
+      <section id="fleet" class="page-content stagger-2">
+        <div class="section-header">
+          <div>
+            <div class="section-title">My Bike Fleet</div>
+            <div class="section-subtitle">Tap a card to expand details & lifetime stats</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="openAddBikeModal()">
+            <i data-lucide="plus" style="width:14px;height:14px;"></i>
+            Add Bike
+          </button>
+        </div>
+        <div class="fleet-cards" id="fleet-cards-container">
+          <!-- dynamically rendered -->
+        </div>
+      </section>
+
+      <!-- ══ 4.3 ACTIVE BOOKINGS ════════════════════ -->
+      <section id="active-bookings" class="glass-panel section-card page-content stagger-3">
+        <div class="card-border-shimmer"></div>
+        <div class="section-header">
+          <div>
+            <div class="section-title">Active Bookings</div>
+            <div class="section-subtitle">Confirmed and currently riding</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="filterToday()">
+            <i data-lucide="calendar" style="width:14px;height:14px;"></i>
+            Today's Rides
+          </button>
+        </div>
+        <div id="active-bookings-list">
+          <!-- dynamically rendered -->
+        </div>
+      </section>
+
+      <!-- ══ 4.4 PENDING REQUESTS ═══════════════════ -->
+      <section id="pending" class="page-content stagger-3">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Pending Requests</div>
+            <div class="section-subtitle">Renters waiting for your approval</div>
+          </div>
+        </div>
+        <div id="pending-requests-list" style="display:flex;flex-direction:column;gap:14px;">
+          <!-- dynamically rendered -->
+        </div>
+      </section>
+
+      <!-- ══ 4.5 EARNINGS SNAPSHOT ══════════════════ -->
+      <section id="earnings" class="glass-panel section-card page-content stagger-4">
+        <div class="card-border-shimmer"></div>
+        <div class="section-header">
+          <div class="section-title">Earnings Snapshot</div>
+          <div class="tab-group" id="earnings-tabs">
+            <button class="tab-btn active" onclick="switchEarningsTab(this,'today')">Today</button>
+            <button class="tab-btn" onclick="switchEarningsTab(this,'week')">Week</button>
+            <button class="tab-btn" onclick="switchEarningsTab(this,'month')">Month</button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;">
+          <div>
+            <div id="earnings-value" class="earnings-big">₹1,240</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:8px;">
+              <span style="color:var(--emerald);font-size:0.85rem;font-weight:600;">▲ 18%</span>
+              <span style="color:var(--text-muted);font-size:0.8rem;" id="earnings-vs">vs yesterday</span>
+            </div>
+            <div style="font-size:0.82rem;color:var(--text-tertiary);margin-top:8px;" id="earnings-breakdown">From 6 rides · avg ₹207/ride</div>
+          </div>
+          <div style="flex:1;min-width:160px;" class="sparkline-wrap">
+            <svg class="sparkline" id="sparkline-svg" viewBox="0 0 200 44" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="spark-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--sapphire)" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="var(--sapphire)" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path class="sparkline-area" id="spark-area" fill="url(#spark-grad)"/>
+              <path class="sparkline-path" id="spark-line" stroke="var(--sapphire)"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ 4.6 WALLET BALANCE ═════════════════════ -->
+      <section id="wallet">
+        <div class="glass-panel section-card wallet-card page-content stagger-4">
+          <div class="card-border-shimmer"></div>
+          <div class="section-header">
+            <div class="section-title">Wallet Balance</div>
+            <div class="flex items-center gap-8">
+              <div class="conn-dot online"></div>
+              <span style="font-size:0.75rem;color:var(--emerald);font-weight:600;">Synced</span>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px;">
+            <div>
+              <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Total Balance</div>
+              <div style="font-family:var(--font-serif);font-size:3.2rem;font-style:italic;font-weight:700;color:var(--gold);line-height:1;" id="wallet-balance">₹5,640</div>
+              <div style="display:flex;gap:24px;margin-top:16px;">
+                <div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">Available</div>
+                  <div style="font-family:var(--font-mono);font-size:1.1rem;color:var(--emerald);font-weight:700;margin-top:3px;" id="wallet-available">₹4,820</div>
+                </div>
+                <div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">Pending Clearance</div>
+                  <div style="font-family:var(--font-mono);font-size:1.1rem;color:var(--amber);font-weight:700;margin-top:3px;" id="wallet-pending">₹820</div>
+                  <div style="font-size:0.68rem;color:var(--text-muted);margin-top:2px;">Clears in 24–48 hrs</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-gold" id="withdraw-btn" onclick="toggleWithdrawPanel()">
+                <i data-lucide="arrow-up-right" style="width:16px;height:16px;"></i>
+                Withdraw Funds
+              </button>
+              <div style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;text-align:center;">Min. withdrawal: ₹500</div>
+            </div>
+          </div>
+
+          <!-- Withdraw Expand Panel -->
+          <div class="accordion-body" id="withdraw-panel-body">
+            <div class="withdraw-panel" style="margin-top:20px;">
+              <div style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:14px;">Withdraw to Bank Account</div>
+              <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+                <div class="form-group" style="flex:1;min-width:160px;">
+                  <label class="form-label">Amount (₹)</label>
+                  <input type="number" class="form-input" id="withdraw-amount" value="4820" min="500" max="4820">
+                </div>
+                <div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">Sending to</div>
+                  <div class="glass-panel" style="padding:10px 14px;border-radius:10px;font-size:0.82rem;">
+                    <span style="font-family:var(--font-mono);">HDFC ••••1234</span>
+                    <span style="margin-left:8px;color:var(--text-muted);">Savings</span>
+                  </div>
+                </div>
+                <button class="btn btn-primary" onclick="initiateWithdraw()">Confirm Withdraw</button>
+                <button class="btn btn-secondary" onclick="toggleWithdrawPanel()">Cancel</button>
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:12px;">
+                <i data-lucide="info" style="width:12px;height:12px;display:inline;"></i>
+                Usually arrives in 1–2 business days. Minimum ₹500.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ 4.7 RECENT TRANSACTIONS ════════════════ -->
+      <section id="transactions" class="glass-panel section-card page-content stagger-5">
+        <div class="card-border-shimmer"></div>
+        <div class="section-header">
+          <div class="section-title">Recent Transactions</div>
+          <button class="btn btn-secondary btn-sm">View All</button>
+        </div>
+        <div id="transactions-list">
+          <!-- dynamically rendered -->
+        </div>
+      </section>
+
+      <!-- ══ 4.8 PAYOUT STATUS ═══════════════════════ -->
+      <section id="payouts" class="glass-panel section-card page-content stagger-5">
+        <div class="card-border-shimmer"></div>
+        <div class="section-header">
+          <div class="section-title">Payout Status</div>
+          <button class="btn btn-secondary btn-sm">View All Payouts</button>
+        </div>
+
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;" id="payout-amount-label">
+          Last payout: <span style="color:var(--gold);font-family:var(--font-mono);font-weight:700;">₹3,200</span> — Requested 2 days ago
+        </div>
+
+        <div class="payout-steps">
+          <div class="step-node">
+            <div class="step-dot done" id="ps-1"></div>
+            <div class="step-label">Requested</div>
+          </div>
+          <div class="step-line done" id="pl-1"></div>
+          <div class="step-node">
+            <div class="step-dot done" id="ps-2"></div>
+            <div class="step-label">Processing</div>
+          </div>
+          <div class="step-line done" id="pl-2"></div>
+          <div class="step-node">
+            <div class="step-dot active" id="ps-3"></div>
+            <div class="step-label">Bank Confirmed</div>
+          </div>
+          <div class="step-line" id="pl-3"></div>
+          <div class="step-node">
+            <div class="step-dot" id="ps-4"></div>
+            <div class="step-label">Completed</div>
+          </div>
+        </div>
+
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:12px;display:flex;align-items:center;gap:6px;">
+          <i data-lucide="clock" style="width:12px;height:12px;"></i>
+          Usually arrives in 1–2 business days · HDFC ••••1234
+        </div>
+      </section>
+
+      <!-- ══ 4.9 QUICK ACTIONS ══════════════════════ -->
+      <section id="quick-actions" class="glass-panel section-card page-content stagger-5">
+        <div class="card-border-shimmer"></div>
+        <div class="section-header" style="margin-bottom:20px;">
+          <div class="section-title">Quick Actions</div>
+        </div>
+        <div class="quick-actions">
+          <button class="quick-action-btn" onclick="openAddBikeModal()">
+            <div class="qa-icon" style="color:var(--sapphire);border-color:var(--sapphire-glow);background:var(--sapphire-glow);">
+              <i data-lucide="plus-circle" style="width:18px;height:18px;"></i>
+            </div>
+            Add New Bike
+          </button>
+          <button class="quick-action-btn" onclick="scrollToAndExpand('wallet')">
+            <div class="qa-icon" style="color:var(--gold);border-color:var(--gold-glow);background:var(--gold-glow);">
+              <i data-lucide="arrow-up-right" style="width:18px;height:18px;"></i>
+            </div>
+            Request Payout
+          </button>
+          <button class="quick-action-btn" onclick="openMaintenanceModal()">
+            <div class="qa-icon" style="color:var(--amber);border-color:var(--amber-glow);background:var(--amber-glow);">
+              <i data-lucide="tool" style="width:18px;height:18px;"></i>
+            </div>
+            Maintenance
+          </button>
+          <button class="quick-action-btn" onclick="filterToday()">
+            <div class="qa-icon" style="color:var(--emerald);border-color:var(--emerald-glow);background:var(--emerald-glow);">
+              <i data-lucide="calendar-check" style="width:18px;height:18px;"></i>
+            </div>
+            Today's Rides
+          </button>
+          <button class="quick-action-btn">
+            <div class="qa-icon" style="color:var(--text-secondary);border-color:var(--glass-border);">
+              <i data-lucide="headphones" style="width:18px;height:18px;"></i>
+            </div>
+            Support
+          </button>
+        </div>
+      </section>
+
+      <!-- ══ 4.10 LIVE IOT DEVICE STATUS ═══════════ -->
+      <section id="iot" class="glass-panel section-card page-content stagger-6">
+        <div class="card-border-shimmer"></div>
+        <div class="section-header">
+          <div>
+            <div class="section-title">IoT Device Status</div>
+            <div class="section-subtitle">Live connectivity for GPS-enabled bikes</div>
+          </div>
+        </div>
+        <div id="iot-list">
+          <!-- dynamically rendered -->
+        </div>
+      </section>
+
+      <!-- ══ 4.11 BATTERY STATUS is inside bike cards (fleet) ── -->
+
+      <!-- ══ 4.12 RECENT ACTIVITY TIMELINE ═════════ -->
+      <section id="activity" class="glass-panel section-card page-content stagger-6">
+        <div class="card-border-shimmer"></div>
+        <div class="section-header">
+          <div class="section-title">Recent Activity</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">Last 20 events</div>
+        </div>
+        <div class="timeline" id="activity-timeline">
+          <!-- dynamically rendered -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ADD BIKE MODAL
+  ══════════════════════════════════════════════════════ -->
+  <div class="owner-modal-overlay" id="add-bike-modal">
+    <div class="glass-panel owner-modal">
+      <div class="card-border-shimmer"></div>
+      <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+        <h2 style="font-family:var(--font-serif);font-size:1.4rem;font-weight:700;">Add New Bike</h2>
+        <button class="modal-close" onclick="closeAddBikeModal()">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <form id="add-bike-form" onsubmit="submitNewBike(event)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="form-group">
+            <label class="form-label">Bike ID</label>
+            <input type="text" class="form-input" id="nb-id" placeholder="BH-009" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-input" id="nb-name" placeholder="Volt E-Scoot" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select class="form-select" id="nb-type" required>
+              <option value="">Select...</option>
+              <option value="scooty">Scooty</option>
+              <option value="cycle">Cycle</option>
+              <option value="ebike">E-Bike</option>
+              <option value="sports">Sports</option>
+              <option value="cruiser">Cruiser</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rate/hr (₹)</label>
+            <input type="number" class="form-input" id="nb-rate" placeholder="299" min="1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Latitude</label>
+            <input type="number" class="form-input" id="nb-lat" placeholder="12.9716" step="any">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Longitude</label>
+            <input type="number" class="form-input" id="nb-lng" placeholder="77.5946" step="any">
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="useCurrentLocation()">
+            <i data-lucide="map-pin" style="width:13px;height:13px;"></i>
+            Use My Location
+          </button>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:20px;">
+          <button type="submit" class="btn btn-primary">
+            <i data-lucide="plus-circle" style="width:15px;height:15px;"></i>
+            Register Bike
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="closeAddBikeModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       MAINTENANCE MODAL
+  ══════════════════════════════════════════════════════ -->
+  <div class="owner-modal-overlay" id="maintenance-modal">
+    <div class="glass-panel owner-modal" style="max-width:420px;">
+      <div class="card-border-shimmer"></div>
+      <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 style="font-family:var(--font-serif);font-size:1.3rem;font-weight:700;">Mark for Maintenance</h2>
+        <button class="modal-close" onclick="closeMaintenanceModal()">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label class="form-label">Select Bike</label>
+        <select class="form-select" id="maint-bike">
+          <option value="BH-001">BH-001 — Volt E-Scoot</option>
+          <option value="BH-002">BH-002 — Zephyr Glide</option>
+          <option value="BH-005">BH-005 — Apex Sports</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:20px;">
+        <label class="form-label">Reason</label>
+        <select class="form-select" id="maint-reason">
+          <option value="">Select reason...</option>
+          <option value="battery">Battery Issue</option>
+          <option value="mechanical">Mechanical Fault</option>
+          <option value="cleaning">Cleaning</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-primary" onclick="confirmMaintenance()">
+          <i data-lucide="tool" style="width:14px;height:14px;"></i>
+          Confirm
+        </button>
+        <button class="btn btn-secondary" onclick="closeMaintenanceModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+  <script>
+    // ══════════════════════════════════════════════════
+    //  MOCK DATA
+    // ══════════════════════════════════════════════════
+    const OWNER = {
+      name: 'Vishnu Raj',
+      verificationStatus: 'verified',
+      telemetryId: 'BH-TLM-0091',
+    };
+
+    const MY_BIKES = [
+      { id:'BH-001', name:'Volt E-Scoot',  type:'scooty',  status:'riding',      battery:62, emoji:'🛵', iotEnabled:true,  earnings:14800, rides:47, maintByAdmin:false },
+      { id:'BH-005', name:'Apex Sports',   type:'sports',  status:'available',   battery:95, emoji:'🏍️', iotEnabled:true,  earnings:28400, rides:31, maintByAdmin:false },
+      { id:'BH-007', name:'Comet Glide',   type:'ebike',   status:'available',   battery:78, emoji:'⚡', iotEnabled:false, earnings:7200,  rides:18, maintByAdmin:false },
+    ];
+
+    const ACTIVE_BOOKINGS = [
+      { id:'BH-BK-1042', renter:'Suresh Kumar',   rating:4.8, trips:47, bike:'Volt E-Scoot', status:'riding',    startedAgo:'34 min ago', rate:299 },
+      { id:'BH-BK-1043', renter:'Arjun Nair',     rating:4.6, trips:12, bike:'Apex Sports',  status:'confirmed', startedAgo:'Starts in 2h', rate:599 },
+    ];
+
+    const PENDING_REQUESTS = [
+      { id:'REQ-881', renter:'Priya Sharma',  photo:'P', rating:4.9, trips:23, bike:'Volt E-Scoot',  start:'Today 4:00 PM', end:'Today 7:00 PM',   expiresMin:14, urgent:false },
+      { id:'REQ-882', renter:'Meera Pillai',  photo:'M', rating:4.5, trips:8,  bike:'Apex Sports',   start:'Tomorrow 9 AM', end:'Tomorrow 1 PM',   expiresMin:42, urgent:false },
+      { id:'REQ-883', renter:'Rohan Mehta',   photo:'R', rating:4.8, trips:31, bike:'Comet Glide',   start:'Today 6:00 PM', end:'Today 8:30 PM',   expiresMin:4,  urgent:true  },
+    ];
+
+    const TRANSACTIONS = [
+      { type:'credit', icon:'trending-up', desc:'Ride BH-BK-1041 · Priya S.', sub:'Gross ₹898 · Fee 15% · Net ₹763', time:'2h ago',   amount:'+₹763' },
+      { type:'debit',  icon:'settings',    desc:'Platform fee — August',       sub:'Monthly subscription',             time:'1 day ago', amount:'-₹199' },
+      { type:'credit', icon:'trending-up', desc:'Ride BH-BK-1040 · Arjun N.', sub:'Gross ₹2,394 · Fee 15% · Net ₹2,035', time:'2 days ago', amount:'+₹2,035' },
+      { type:'payout', icon:'send',        desc:'Payout to HDFC ••••1234',     sub:'Bank transfer initiated',          time:'3 days ago', amount:'-₹3,200' },
+      { type:'credit', icon:'trending-up', desc:'Ride BH-BK-1038 · Rohan M.', sub:'Gross ₹1,196 · Fee 15% · Net ₹1,017', time:'4 days ago', amount:'+₹1,017' },
+    ];
+
+    const IOT_DEVICES = [
+      { bikeId:'BH-001', bikeName:'Volt E-Scoot',  status:'online', lastPing:'8s ago',   lat:12.9780, lng:77.6010, rideActive:true  },
+      { bikeId:'BH-005', bikeName:'Apex Sports',   status:'online', lastPing:'3s ago',   lat:12.9810, lng:77.5900, rideActive:false },
+    ];
+
+    const ACTIVITY_LOG = [
+      { icon:'calendar-check', color:'var(--sapphire)', text:'Accepted booking request from Priya S.',          time:'2 hours ago' },
+      { icon:'trending-up',    color:'var(--emerald)',   text:'Ride BH-BK-1041 completed — ₹763 credited.',     time:'3 hours ago' },
+      { icon:'send',           color:'var(--gold)',      text:'Payout of ₹3,200 completed to HDFC ••••1234.',   time:'3 days ago'  },
+      { icon:'tool',           color:'var(--amber)',     text:'Marked Volt E-Scoot for maintenance (Cleaning).', time:'5 days ago'  },
+      { icon:'check-circle',   color:'var(--emerald)',   text:'Verification status confirmed: Verified Owner.',  time:'1 week ago'  },
+      { icon:'plus-circle',    color:'var(--sapphire)',  text:'Listed new bike: Comet Glide (BH-007).',          time:'2 weeks ago' },
+      { icon:'trending-up',    color:'var(--emerald)',   text:'Ride BH-BK-1035 completed — ₹1,017 credited.',   time:'2 weeks ago' },
+    ];
+
+    const EARNINGS_DATA = {
+      today: { value:'₹1,240', trend:'▲ 18%', vs:'vs yesterday',   breakdown:'From 6 rides · avg ₹207/ride',   points:[10,25,18,40,32,55,44,60,52,70,65,80] },
+      week:  { value:'₹6,890', trend:'▲ 9%',  vs:'vs last week',   breakdown:'From 34 rides · avg ₹203/ride',  points:[20,40,30,55,70,45,80,65,90,75,100,88] },
+      month: { value:'₹24,200',trend:'▲ 24%', vs:'vs last month',  breakdown:'From 118 rides · avg ₹205/ride', points:[35,50,45,70,60,80,75,95,85,100,90,110] },
+    };
+
+    // ══════════════════════════════════════════════════
+    //  RENDER: Hero
+    // ══════════════════════════════════════════════════
+    function initHero() {
+      const hour = new Date().getHours();
+      const greet = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
+      document.getElementById('greeting-label').textContent = greet;
+      document.getElementById('owner-name').textContent = OWNER.name;
+
+      // Status line
+      const riding    = ACTIVE_BOOKINGS.filter(b=>b.status==='riding').length;
+      const pending   = PENDING_REQUESTS.length;
+      const todayEarnings = '₹1,240';
+      document.getElementById('status-line').innerHTML =
+        `<span style="color:var(--sapphire);font-weight:600;">${riding} bike${riding!==1?'s':''} riding</span> &nbsp;·&nbsp; ` +
+        `<span style="color:var(--amber);font-weight:600;">${pending} request${pending!==1?'s':''} awaiting approval</span> &nbsp;·&nbsp; ` +
+        `<span style="color:var(--emerald);font-weight:600;">${todayEarnings} earned today</span>`;
+
+      // Verification banner
+      if (OWNER.verificationStatus !== 'verified' && !sessionStorage.getItem('bh_banner_dismissed')) {
+        document.getElementById('verify-banner').style.display = 'flex';
+        document.getElementById('verify-badge').innerHTML = `<i data-lucide="clock" style="width:12px;height:12px;"></i> Verification Pending`;
+        document.getElementById('verify-badge').style.background = 'var(--amber-glow)';
+        document.getElementById('verify-badge').style.color = 'var(--amber)';
+      }
+
+      lucide.createIcons();
+    }
+
+    function dismissBanner() {
+      sessionStorage.setItem('bh_banner_dismissed','1');
+      document.getElementById('verify-banner').style.display = 'none';
+    }
+
+    // ══════════════════════════════════════════════════
+    //  RENDER: Fleet Cards
+    // ══════════════════════════════════════════════════
+    function renderFleet() {
+      const container = document.getElementById('fleet-cards-container');
+      container.innerHTML = MY_BIKES.map((bike, idx) => {
+        const statusCfg = {
+          available:   { class:'badge-available',   label:'Available',   pulse:false },
+          riding:      { class:'badge-riding',      label:'Riding',      pulse:true  },
+          reserved:    { class:'badge-reserved',    label:'Reserved',    pulse:false },
+          maintenance: { class:'badge-maintenance', label:'Maintenance', pulse:false },
+        };
+        const sc = statusCfg[bike.status] || statusCfg.available;
+        const batt = bike.battery;
+        const battColor = batt > 50 ? 'var(--emerald)' : batt > 20 ? 'var(--amber)' : 'var(--danger)';
+        const circumference = 2 * Math.PI * 20;
+        const dashoffset = circumference * (1 - batt / 100);
+
+        return `
+        <div class="glass-panel bike-card page-content" style="animation-delay:${idx*0.08}s;">
+          <div class="card-border-shimmer"></div>
+          <div class="bike-card-header">
+            <div class="bike-thumbnail">${bike.emoji}</div>
+            <button class="accordion-toggle" id="acc-toggle-${bike.id}" onclick="toggleBikeAccordion('${bike.id}')">
+              <i data-lucide="chevron-down" style="width:14px;height:14px;"></i>
+            </button>
+          </div>
+
+          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--sapphire);margin-bottom:4px;">${bike.id}</div>
+          <div style="font-weight:700;font-size:0.98rem;margin-bottom:8px;">${bike.name}</div>
+          <span class="badge ${sc.class}" style="margin-bottom:14px;">${sc.label}</span>
+
+          ${bike.iotEnabled ? `
+          <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
+            <div class="battery-ring" style="width:48px;height:48px;">
+              <svg viewBox="0 0 48 48" width="48" height="48">
+                <circle class="ring-bg" cx="24" cy="24" r="20" stroke="var(--glass-border)" stroke-width="4" fill="none"/>
+                <circle class="ring-fill" cx="24" cy="24" r="20" fill="none"
+                  stroke="${battColor}" stroke-width="4" stroke-linecap="round"
+                  stroke-dasharray="${circumference}"
+                  stroke-dashoffset="${dashoffset}"
+                  transform="rotate(-90 24 24)"/>
+              </svg>
+              <div class="ring-label" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.6rem;font-weight:700;">${batt}%</div>
+            </div>
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">Battery</div>
+              ${batt < 20 ? `<div style="font-size:0.72rem;color:var(--danger);margin-top:2px;">Hidden from renters</div>` : ''}
+            </div>
+          </div>
+          ` : `
+          <div style="margin-top:10px;">
+            <div class="battery-bar" style="width:100%;"><div class="battery-fill ${batt>50?'battery-high':batt>20?'battery-mid':'battery-low'}" style="width:${batt}%;"></div></div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;">${batt}% battery</div>
+          </div>
+          `}
+
+          <!-- Accordion Body -->
+          <div class="accordion-body" id="acc-body-${bike.id}" style="margin-top:0;">
+            <div style="padding-top:14px;border-top:1px solid var(--glass-border);margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:8px;">
+                <span style="color:var(--text-muted);">Lifetime Earnings</span>
+                <span style="color:var(--gold);font-weight:700;font-family:var(--font-mono);">₹${bike.earnings.toLocaleString()}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:12px;">
+                <span style="color:var(--text-muted);">Total Rides</span>
+                <span style="font-weight:600;">${bike.rides}</span>
+              </div>
+              <div style="margin-bottom:10px;">
+                <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:6px;">Mark for Maintenance</div>
+                ${bike.maintByAdmin
+                  ? `<div style="font-size:0.75rem;color:var(--amber);padding:8px;background:var(--amber-glow);border-radius:8px;">⚠ Flagged by BROHOOD support. Contact support to release.</div>`
+                  : `<select class="form-select" style="font-size:0.78rem;padding:7px 10px;" onchange="markMaintenance('${bike.id}',this.value)">
+                      <option value="">Not in maintenance</option>
+                      <option value="battery">Battery Issue</option>
+                      <option value="mechanical">Mechanical Fault</option>
+                      <option value="cleaning">Cleaning</option>
+                      <option value="other">Other</option>
+                    </select>`
+                }
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleBikeAccordion(bikeId) {
+      const body   = document.getElementById(`acc-body-${bikeId}`);
+      const toggle = document.getElementById(`acc-toggle-${bikeId}`);
+      body.classList.toggle('open');
+      toggle.classList.toggle('open');
+      lucide.createIcons();
+    }
+
+    function markMaintenance(bikeId, reason) {
+      if (!reason) return;
+      const bike = MY_BIKES.find(b => b.id === bikeId);
+      if (bike) {
+        bike.status = 'maintenance';
+        renderFleet();
+        showToastMsg(`${bike.name} marked for maintenance`, reason, 'warning');
+        lucide.createIcons();
+      }
+    }
+
+    // ══════════════════════════════════════════════════
+    //  RENDER: Active Bookings
+    // ══════════════════════════════════════════════════
+    function renderActiveBookings() {
+      const el = document.getElementById('active-bookings-list');
+      if (!ACTIVE_BOOKINGS.length) {
+        el.innerHTML = `<div class="empty-state"><i data-lucide="calendar-x" style="width:32px;height:32px;opacity:0.25;"></i><p>No active bookings right now</p></div>`;
+        lucide.createIcons(); return;
+      }
+      el.innerHTML = ACTIVE_BOOKINGS.map(b => `
+        <div class="booking-row">
+          <div class="user-avatar-sm" style="width:40px;height:40px;font-size:0.88rem;">${b.renter[0]}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:0.9rem;">${b.renter}</strong>
+              <span class="rating"><i data-lucide="star" style="width:11px;height:11px;fill:var(--gold);"></i>${b.rating}</span>
+              <span style="font-size:0.72rem;color:var(--text-muted);">${b.trips} trips</span>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:3px;">${b.bike} · ₹${b.rate}/hr</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            ${b.status === 'riding'
+              ? `<div class="riding-timer" id="timer-${b.id}">00:34</div><div style="font-size:0.7rem;color:var(--text-muted);margin-top:3px;">${b.startedAgo}</div>`
+              : `<span class="badge badge-reserved">${b.startedAgo}</span>`
+            }
+            ${b.status === 'riding'
+              ? `<button class="btn btn-secondary btn-xs" style="margin-top:6px;" onclick="showToastMsg('Report Issue','Damage report form opened for ${b.id}.','warning')">
+                  <i data-lucide="alert-triangle" style="width:11px;height:11px;"></i> Report
+                </button>` : ''
+            }
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
+      startRidingTimers();
+    }
+
+    let timerSeconds = { 'BH-BK-1042': 34 * 60 + 22 };
+    function startRidingTimers() {
+      setInterval(() => {
+        ACTIVE_BOOKINGS.filter(b=>b.status==='riding').forEach(b => {
+          if (!timerSeconds[b.id]) timerSeconds[b.id] = 0;
+          timerSeconds[b.id]++;
+          const el = document.getElementById(`timer-${b.id}`);
+          if (!el) return;
+          const m = Math.floor(timerSeconds[b.id]/60).toString().padStart(2,'0');
+          const s = (timerSeconds[b.id]%60).toString().padStart(2,'0');
+          el.textContent = `${m}:${s}`;
+        });
+      }, 1000);
+    }
+
+    // ══════════════════════════════════════════════════
+    //  RENDER: Pending Requests
+    // ══════════════════════════════════════════════════
+    let pendingList = [...PENDING_REQUESTS];
+
+    function renderPending() {
+      const el = document.getElementById('pending-requests-list');
+      document.getElementById('pending-badge').textContent = pendingList.length;
+
+      if (!pendingList.length) {
+        el.innerHTML = `<div class="empty-state glass-panel" style="padding:40px;border-radius:16px;">
+          <i data-lucide="inbox" style="width:32px;height:32px;opacity:0.25;"></i>
+          <p>No pending requests</p>
+        </div>`;
+        lucide.createIcons(); return;
+      }
+
+      el.innerHTML = pendingList.map(req => `
+        <div class="glass-panel request-card ${req.urgent?'expiring':''}" id="req-${req.id}">
+          <div class="card-border-shimmer"></div>
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div class="user-avatar-sm" style="width:44px;height:44px;font-size:1rem;">${req.photo}</div>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>${req.renter}</strong>
+                <span class="rating"><i data-lucide="star" style="width:11px;height:11px;fill:var(--gold);"></i>${req.rating}</span>
+                <span style="font-size:0.72rem;color:var(--text-muted);">${req.trips} trips</span>
+                <span class="countdown-badge ${req.urgent?'urgent':''}">Expires in ${req.expiresMin} min</span>
+              </div>
+              <div style="font-size:0.82rem;color:var(--text-tertiary);margin-top:5px;">
+                <strong style="color:var(--text-secondary);">${req.bike}</strong> · ${req.start} → ${req.end}
+              </div>
+            </div>
+          </div>
+          <!-- Decline reason panel -->
+          <div class="decline-area" id="decline-area-${req.id}">
+            <div style="padding-top:10px;">
+              <input type="text" class="form-input" id="decline-reason-${req.id}" placeholder="Reason for declining (optional)" style="font-size:0.82rem;">
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px;">
+            <button class="btn btn-emerald btn-sm" onclick="acceptRequest('${req.id}','${req.renter}')">
+              <i data-lucide="check" style="width:13px;height:13px;"></i> Accept
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="toggleDecline('${req.id}')">
+              <i data-lucide="x" style="width:13px;height:13px;"></i> Decline
+            </button>
+            <button class="btn btn-secondary btn-sm" id="decline-submit-${req.id}" style="display:none;" onclick="confirmDecline('${req.id}','${req.renter}')">
+              Confirm Decline
+            </button>
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    function acceptRequest(reqId, renterName) {
+      const card = document.getElementById(`req-${reqId}`);
+      if (!card) return;
+      card.style.animation = 'slideOut 0.4s ease forwards';
+      setTimeout(() => {
+        pendingList = pendingList.filter(r => r.id !== reqId);
+        renderPending();
+        showToastMsg('Request Accepted', `${renterName} has been notified.`, 'success');
+      }, 400);
+    }
+
+    function toggleDecline(reqId) {
+      const area   = document.getElementById(`decline-area-${reqId}`);
+      const submit = document.getElementById(`decline-submit-${reqId}`);
+      area.classList.toggle('open');
+      submit.style.display = area.classList.contains('open') ? 'inline-flex' : 'none';
+      lucide.createIcons();
+    }
+
+    function confirmDecline(reqId, renterName) {
+      const reason = document.getElementById(`decline-reason-${reqId}`).value.trim();
+      const card = document.getElementById(`req-${reqId}`);
+      if (card) { card.style.animation = 'slideOut 0.4s ease forwards'; }
+      setTimeout(() => {
+        pendingList = pendingList.filter(r => r.id !== reqId);
+        renderPending();
+        showToastMsg('Request Declined', `${renterName} has been notified${reason?': '+reason:'.'}`, 'warning');
+      }, 400);
+    }
+
+    // ══════════════════════════════════════════════════
+    //  RENDER: Earnings Sparkline
+    // ══════════════════════════════════════════════════
+    let currentEarningsTab = 'today';
+
+    function switchEarningsTab(btn, tab) {
+      document.querySelectorAll('#earnings-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentEarningsTab = tab;
+      updateEarnings(tab);
+    }
+
+    function updateEarnings(tab) {
+      const d = EARNINGS_DATA[tab];
+      document.getElementById('earnings-value').textContent = d.value;
+      document.getElementById('earnings-vs').textContent = d.vs;
+      document.getElementById('earnings-breakdown').textContent = d.breakdown;
+
+      // Trend color
+      const trendEl = document.querySelector('#earnings .kpi-trend') || document.querySelector('#earnings [style*="emerald"]');
+
+      drawSparkline(d.points);
+    }
+
+    function drawSparkline(points) {
+      const svgLine = document.getElementById('spark-line');
+      const svgArea = document.getElementById('spark-area');
+      if (!svgLine) return;
+
+      const W = 200, H = 44;
+      const max = Math.max(...points);
+      const min = Math.min(...points);
+      const range = max - min || 1;
+
+      const coords = points.map((p, i) => {
+        const x = (i / (points.length - 1)) * W;
+        const y = H - ((p - min) / range) * (H - 4) - 2;
+        return `${x},${y}`;
+      });
+
+      const lineD = `M${coords.join(' L')}`;
+      const areaD = `M0,${H} L${coords.join(' L')} L${W},${H} Z`;
+
+      svgLine.setAttribute('d', lineD);
+      svgArea.setAttribute('d', areaD);
+    }
+
+    // ══════════════════════════════════════════════════
+    //  RENDER: Transactions
+    // ══════════════════════════════════════════════════
+    function renderTransactions() {
+      const el = document.getElementById('transactions-list');
+      el.innerHTML = TRANSACTIONS.map(tx => `
+        <div class="tx-row">
+          <div class="tx-icon tx-icon-${tx.type==='credit'?'credit':tx.type==='payout'?'payout':'debit'}">
+            <i data-lucide="${tx.icon}" style="width:15px;height:15px;"></i>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:0.88rem;font-weight:500;color:var(--text-secondary);">${tx.desc}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">${tx.sub}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div class="${tx.type==='credit'?'tx-amount-credit':'tx-amount-debit'}" style="font-family:var(--font-mono);font-size:0.88rem;">${tx.amount}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">${tx.time}</div>
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    // ══════════════════════════════════════════════════
+    //  RENDER: IoT Devices
+    // ══════════════════════════════════════════════════
+    function renderIoT() {
+      const el = document.getElementById('iot-list');
+      el.innerHTML = IOT_DEVICES.map(d => `
+        <div class="iot-row ${d.status==='offline'&&d.rideActive?'iot-alert':''}">
+          <div style="display:flex;align-items:center;gap:12px;flex:1;">
+            <div class="conn-dot ${d.status}"></div>
+            <div>
+              <div style="font-weight:600;font-size:0.88rem;">${d.bikeName} <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--sapphire);">${d.bikeId}</span></div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">Last seen ${d.lastPing} · ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</div>
+            </div>
+          </div>
+          <div class="map-thumb">
+            <i data-lucide="map-pin" style="width:16px;height:16px;opacity:0.5;"></i>
+            <div style="margin-top:2px;">${d.lat.toFixed(3)}°N</div>
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    // ══════════════════════════════════════════════════
+    //  RENDER: Activity Timeline
+    // ══════════════════════════════════════════════════
+    function renderTimeline() {
+      const el = document.getElementById('activity-timeline');
+      el.innerHTML = ACTIVITY_LOG.map(e => `
+        <div class="timeline-item">
+          <div class="timeline-icon" style="color:${e.color};border-color:${e.color}30;background:${e.color}15;">
+            <i data-lucide="${e.icon}" style="width:15px;height:15px;"></i>
+          </div>
+          <div class="timeline-body">
+            <div class="timeline-desc">${e.text}</div>
+            <div class="timeline-time">${e.time}</div>
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    // ══════════════════════════════════════════════════
+    //  WALLET / WITHDRAW
+    // ══════════════════════════════════════════════════
+    function toggleWithdrawPanel() {
+      const panel = document.getElementById('withdraw-panel-body');
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) {
+        setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+      }
+    }
+
+    function initiateWithdraw() {
+      const amount = parseInt(document.getElementById('withdraw-amount').value);
+      if (amount < 500) { showToastMsg('Minimum ₹500', 'Please enter at least ₹500 to withdraw.', 'error'); return; }
+      toggleWithdrawPanel();
+      showToastMsg('Withdrawal Initiated!', `₹${amount.toLocaleString()} will arrive in 1–2 business days.`, 'success');
+    }
+
+    // ══════════════════════════════════════════════════
+    //  MODALS
+    // ══════════════════════════════════════════════════
+    function openAddBikeModal()        { document.getElementById('add-bike-modal').classList.add('open'); lucide.createIcons(); }
+    function closeAddBikeModal()       { document.getElementById('add-bike-modal').classList.remove('open'); }
+    function openMaintenanceModal()    { document.getElementById('maintenance-modal').classList.add('open'); lucide.createIcons(); }
+    function closeMaintenanceModal()   { document.getElementById('maintenance-modal').classList.remove('open'); }
+
+    function submitNewBike(e) {
+      e.preventDefault();
+      const newBike = {
+        id: document.getElementById('nb-id').value.trim(),
+        name: document.getElementById('nb-name').value.trim(),
+        type: document.getElementById('nb-type').value,
+        status: 'available',
+        battery: 100,
+        emoji: '🏍️',
+        iotEnabled: false,
+        earnings: 0,
+        rides: 0,
+        maintByAdmin: false,
+      };
+      MY_BIKES.push(newBike);
+      closeAddBikeModal();
+      renderFleet();
+      showToastMsg('Bike Listed!', `${newBike.name} (${newBike.id}) is now live on BROHOOD.`, 'success');
+      document.getElementById('add-bike-form').reset();
+    }
+
+    function confirmMaintenance() {
+      const bikeId = document.getElementById('maint-bike').value;
+      const reason = document.getElementById('maint-reason').value;
+      if (!reason) { showToastMsg('Select a reason', 'Please select a maintenance reason.', 'error'); return; }
+      const bike = MY_BIKES.find(b => b.id === bikeId);
+      if (bike) {
+        bike.status = 'maintenance';
+        renderFleet();
+      }
+      closeMaintenanceModal();
+      showToastMsg('Marked for Maintenance', `${bikeId} removed from renter search.`, 'warning');
+    }
+
+    function useCurrentLocation() {
+      if (!navigator.geolocation) { showToastMsg('Error', 'Geolocation not supported.', 'error'); return; }
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('nb-lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('nb-lng').value = pos.coords.longitude.toFixed(6);
+        showToastMsg('Location Set', 'Coordinates auto-filled.', 'success');
+      }, () => showToastMsg('Error', 'Could not get location.', 'error'));
+    }
+
+    // ══════════════════════════════════════════════════
+    //  HELPERS
+    // ══════════════════════════════════════════════════
+    function setActive(el) {
+      document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function scrollToAndExpand(id) {
+      document.getElementById(id).scrollIntoView({ behavior:'smooth' });
+      if (id === 'wallet') {
+        setTimeout(() => {
+          const panel = document.getElementById('withdraw-panel-body');
+          if (!panel.classList.contains('open')) panel.classList.add('open');
+        }, 600);
+      }
+    }
+
+    function filterToday() {
+      document.getElementById('active-bookings').scrollIntoView({ behavior:'smooth' });
+      showToastMsg('Filtered', 'Showing today\'s active rides.', 'info');
+    }
+
+    // ── Toast fallback (before main.js module loads) ─
+    function showToastMsg(title, message, type) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const icons = { success:'check-circle', error:'x-circle', info:'info', warning:'alert-triangle' };
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.innerHTML = `
+        <div class="toast-icon"><i data-lucide="${icons[type]||'info'}" style="width:18px;height:18px;"></i></div>
+        <div class="toast-body">
+          <div class="toast-title">${title}</div>
+          ${message ? `<div class="toast-msg">${message}</div>` : ''}
+        </div>`;
+      container.appendChild(toast);
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      setTimeout(() => {
+        toast.classList.add('dismissing');
+        toast.addEventListener('animationend', () => toast.remove(), { once: true });
+      }, 3500);
+    }
+
+    // ── Cursor hover on dynamic elements ─
+    function refreshCursorHovers() {
+      const ring = document.getElementById('custom-cursor-ring');
+      document.querySelectorAll('button, a, [data-cursor-hover]').forEach(el => {
+        el.addEventListener('mouseenter', () => ring?.classList.add('hovering'));
+        el.addEventListener('mouseleave', () => ring?.classList.remove('hovering'));
+      });
+    }
+
+    // ── Theme toggle ─
+    document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isLight = document.body.classList.contains('light-theme');
+        document.body.classList.toggle('dark-theme', isLight);
+        document.body.classList.toggle('light-theme', !isLight);
+        localStorage.setItem('brohood_theme', isLight ? 'dark' : 'light');
+        document.querySelectorAll('.theme-icon').forEach(i => {
+          i.setAttribute('data-lucide', isLight ? 'sun' : 'moon');
+        });
+        lucide.createIcons();
+      });
+    });
+
+    // ── Apply saved theme ─
+    const saved = localStorage.getItem('brohood_theme');
+    if (saved === 'light') {
+      document.body.classList.remove('dark-theme');
+      document.body.classList.add('light-theme');
+    }
+
+    // ══════════════════════════════════════════════════
+    //  INIT
+    // ══════════════════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', () => {
+      initHero();
+      renderFleet();
+      renderActiveBookings();
+      renderPending();
+      renderTransactions();
+      renderIoT();
+      renderTimeline();
+      updateEarnings('today');
+
+      setTimeout(() => {
+        lucide.createIcons();
+        refreshCursorHovers();
+      }, 200);
+    });
+
+    // ── Simulated real-time IoT ping updates ─
+    setInterval(() => {
+      IOT_DEVICES.forEach(d => {
+        if (d.status === 'online') {
+          const secs = Math.floor(Math.random() * 12 + 1);
+          d.lastPing = `${secs}s ago`;
+        }
+      });
+      renderIoT();
+    }, 5000);
+  </script>
+</body>
+</html>

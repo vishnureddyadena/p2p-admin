@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BROHOOD Admin — Support Center</title>
+  <meta name="description" content="BROHOOD Admin Support Center — tickets, live chat, complaints, damage reports, disputes, FAQs, and more.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Orbitron:wght@700;800;900&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .live-indicator { display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--emerald);font-weight:600; }
+    .live-dot       { width:8px;height:8px;border-radius:50%;background:var(--emerald);animation:dotPulse 2s infinite; }
+    .user-avatar-sm { width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--sapphire-glow),var(--gold-glow));display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:var(--text-primary);flex-shrink:0;border:1px solid var(--glass-border); }
+  </style>
+</head>
+<body class="dark-theme">
+
+  <!-- Custom Cursor -->
+  <div class="custom-cursor" id="custom-cursor"></div>
+  <div class="custom-cursor-ring" id="custom-cursor-ring"></div>
+
+  <!-- Ambient Background -->
+  <div class="ambient-mesh">
+    <div class="blob blob-1"></div><div class="blob blob-2"></div>
+    <div class="blob blob-3"></div><div class="blob blob-4"></div>
+  </div>
+  <div class="parallax-grid-lines"></div>
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ══ NAVBAR ══════════════════════════════════════════ -->
+  <nav class="navbar page-content" style="z-index:201;">
+    <div class="navbar-brand">
+      <a href="./admin.html" style="display:flex;align-items:center;gap:8px;">
+        <i data-lucide="arrow-left" style="width:16px;height:16px;color:var(--text-muted);"></i>
+      </a>
+      <span class="brand-logo" style="margin-left:6px;">BROHOOD</span>
+      <span class="badge" style="background:var(--sapphire-glow);color:var(--sapphire);font-size:0.68rem;letter-spacing:0.1em;font-family:var(--font-mono);">SUPPORT</span>
+      <div class="live-indicator" style="margin-left:12px;">
+        <div class="live-dot"></div><span>LIVE</span>
+      </div>
+    </div>
+    <div class="navbar-icon-cluster">
+      <button class="nav-icon-btn theme-toggle-btn" aria-label="Toggle theme">
+        <i data-lucide="sun" class="theme-icon" style="width:17px;height:17px;"></i>
+      </button>
+      <a href="./admin.html" class="btn btn-secondary btn-sm">
+        <i data-lucide="layout-dashboard" style="width:13px;height:13px;"></i> Dashboard
+      </a>
+    </div>
+  </nav>
+
+  <!-- ══ LAYOUT ══════════════════════════════════════════ -->
+  <div class="support-wrapper page-content stagger-1">
+
+    <!-- SUPPORT SIDEBAR -->
+    <aside class="support-sidebar">
+      <div class="sidebar-section-label">Support Center</div>
+
+      <a href="#" class="sidebar-item active" onclick="showPanel('tickets',this)">
+        <i data-lucide="ticket" style="width:16px;height:16px;"></i>
+        Support Tickets
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPanel('live-chat',this)">
+        <i data-lucide="message-circle" style="width:16px;height:16px;"></i>
+        Live Chat
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPanel('complaint',this)">
+        <i data-lucide="alert-triangle" style="width:16px;height:16px;"></i>
+        Raise Complaint
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPanel('damage',this)">
+        <i data-lucide="shield-off" style="width:16px;height:16px;"></i>
+        Damage Report
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPanel('disputes',this)">
+        <i data-lucide="scale" style="width:16px;height:16px;"></i>
+        Dispute Management
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPanel('faqs',this)">
+        <i data-lucide="help-circle" style="width:16px;height:16px;"></i>
+        FAQs
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPanel('ai-chat',this)">
+        <i data-lucide="bot" style="width:16px;height:16px;"></i>
+        AI Chatbot
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPanel('contact',this)">
+        <i data-lucide="phone" style="width:16px;height:16px;"></i>
+        Contact Support
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPanel('history',this)">
+        <i data-lucide="history" style="width:16px;height:16px;"></i>
+        Ticket History
+      </a>
+
+      <div style="margin-top:auto;padding:16px 12px 0;">
+        <div class="glass-panel" style="padding:12px;border-radius:12px;background:var(--sapphire-glow);">
+          <div style="font-size:0.68rem;font-weight:700;color:var(--sapphire);letter-spacing:0.06em;text-transform:uppercase;">Support Status</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
+            <div class="conn-dot online"></div>
+            <span style="font-size:0.75rem;color:var(--text-secondary);">Agents Online</span>
+          </div>
+          <div style="font-size:0.68rem;color:var(--text-muted);margin-top:2px;">Avg reply: ~4 min</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- SUPPORT MAIN -->
+    <main class="support-main">
+
+      <!-- ── SUPPORT TICKETS ─────────────────────────────── -->
+      <div class="support-panel active" id="panel-tickets">
+        <div class="glass-panel section-card-sm">
+          <div class="card-border-shimmer"></div>
+          <div class="sh-compact" style="margin-bottom:16px;">
+            <div>
+              <div class="sh-compact-title">Support Tickets</div>
+              <div class="sh-compact-sub">All open, pending and resolved tickets</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="showNewTicketForm()">
+              <i data-lucide="plus" style="width:13px;height:13px;"></i> New Ticket
+            </button>
+          </div>
+
+          <!-- Filter tabs -->
+          <div class="tab-group" style="margin-bottom:16px;">
+            <button class="tab-btn active" onclick="filterTickets('all',this)">All</button>
+            <button class="tab-btn" onclick="filterTickets('open',this)">Open</button>
+            <button class="tab-btn" onclick="filterTickets('pending',this)">Pending</button>
+            <button class="tab-btn" onclick="filterTickets('resolved',this)">Resolved</button>
+          </div>
+
+          <!-- New Ticket Form (hidden) -->
+          <div id="new-ticket-form" style="display:none;margin-bottom:20px;padding:20px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;">
+            <div style="font-weight:700;font-size:0.92rem;margin-bottom:16px;">Create New Ticket</div>
+            <div class="form-group">
+              <label class="form-label">Subject</label>
+              <input type="text" class="form-input" id="ticket-subject" placeholder="Briefly describe the issue">
+            </div>
+            <div class="form-group" style="margin-top:10px;">
+              <label class="form-label">Category</label>
+              <select class="form-select" id="ticket-category">
+                <option>Booking Issue</option><option>Payment Issue</option><option>Bike Condition</option>
+                <option>App Bug</option><option>Account Issue</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-top:10px;">
+              <label class="form-label">Description</label>
+              <textarea class="form-input" id="ticket-desc" rows="3" style="resize:vertical;" placeholder="Provide full details..."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:14px;">
+              <button class="btn btn-primary btn-sm" onclick="submitTicket()"><i data-lucide="send" style="width:13px;height:13px;"></i> Submit</button>
+              <button class="btn btn-secondary btn-sm" onclick="hideNewTicketForm()">Cancel</button>
+            </div>
+          </div>
+
+          <div id="ticket-list"><!-- rendered by JS --></div>
+        </div>
+      </div>
+
+      <!-- ── LIVE CHAT ───────────────────────────────────── -->
+      <div class="support-panel" id="panel-live-chat">
+        <div class="glass-panel section-card-sm">
+          <div class="card-border-shimmer"></div>
+          <div class="sh-compact" style="margin-bottom:16px;">
+            <div class="sh-compact-title">Live Chat</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--emerald);font-weight:600;">
+              <div class="conn-dot online"></div> Agent Online
+            </div>
+          </div>
+          <div class="glass-panel" style="border-radius:12px;overflow:hidden;">
+            <div class="chat-messages" id="chat-messages">
+              <div class="chat-bubble bot">👋 Hi! I'm your BROHOOD support agent. How can I help you today?</div>
+              <div class="chat-bubble bot">Feel free to ask about bookings, payouts, bike issues, or anything else!</div>
+            </div>
+            <div style="padding:12px 16px;border-top:1px solid var(--glass-border);display:flex;gap:8px;">
+              <input type="text" class="form-input" id="chat-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendChatMessage()" style="flex:1;">
+              <button class="btn btn-primary btn-sm" onclick="sendChatMessage()">
+                <i data-lucide="send" style="width:13px;height:13px;"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RAISE COMPLAINT ────────────────────────────── -->
+      <div class="support-panel" id="panel-complaint">
+        <div class="glass-panel section-card-sm">
+          <div class="card-border-shimmer"></div>
+          <div class="sh-compact" style="margin-bottom:16px;">
+            <div class="sh-compact-title">Raise a Complaint</div>
+            <div class="sh-compact-sub">We take every complaint seriously</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select class="form-select">
+                <option>Fleet Issue</option><option>Staff Behaviour</option><option>App Problem</option>
+                <option>Billing</option><option>Safety Concern</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priority</label>
+              <select class="form-select"><option>Normal</option><option>High</option><option>Urgent</option></select>
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Description</label>
+              <textarea class="form-input" rows="4" style="resize:vertical;" placeholder="Describe the issue in detail, including dates, bike IDs, or rider names..."></textarea>
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Attachment</label>
+              <input type="file" class="form-input" accept="image/*,video/*,.pdf" style="padding:8px;">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="showToast('Complaint Raised','Your complaint has been submitted and will be reviewed within 24 hours.','success');">
+            <i data-lucide="send" style="width:15px;height:15px;"></i> Submit Complaint
+          </button>
+        </div>
+      </div>
+
+      <!-- ── DAMAGE REPORT ──────────────────────────────── -->
+      <div class="support-panel" id="panel-damage">
+        <div class="glass-panel section-card-sm">
+          <div class="card-border-shimmer"></div>
+          <div class="sh-compact" style="margin-bottom:16px;">
+            <div class="sh-compact-title">Damage Report</div>
+            <div class="sh-compact-sub">Report bike damage after a ride</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Bike ID</label>
+              <select class="form-select">
+                <option>BH-001 — Volt E-Scoot</option><option>BH-002 — Zephyr Glide</option>
+                <option>BH-003 — Storm Cruiser</option><option>BH-004 — Flash Cycle</option>
+                <option>BH-005 — Apex Sports</option><option>BH-006 — Nimbus E-Scoot</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Severity</label>
+              <select class="form-select"><option>Minor</option><option>Moderate</option><option>Severe</option><option>Total Loss</option></select>
+            </div>
+            <div class="form-group" style="grid-column:1/-1;">
+              <label class="form-label">Description of Damage</label>
+              <textarea class="form-input" rows="3" style="resize:vertical;" placeholder="Describe exactly what is damaged..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estimated Repair Cost (₹)</label>
+              <input type="number" class="form-input" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Photo Upload</label>
+              <input type="file" class="form-input" accept="image/*" style="padding:8px;" multiple>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="showToast('Report Filed','Damage report submitted. Maintenance team will be notified.','success');">
+            <i data-lucide="alert-triangle" style="width:15px;height:15px;"></i> File Report
+          </button>
+        </div>
+      </div>
+
+      <!-- ── DISPUTE MANAGEMENT ─────────────────────────── -->
+      <div class="support-panel" id="panel-disputes">
+        <div class="glass-panel section-card-sm">
+          <div class="card-border-shimmer"></div>
+          <div class="sh-compact" style="margin-bottom:16px;">
+            <div>
+              <div class="sh-compact-title">Dispute Management</div>
+              <div class="sh-compact-sub">Active and resolved disputes</div>
+            </div>
+            <span class="section-badge">2</span>
+          </div>
+          <div id="dispute-list"><!-- rendered by JS --></div>
+        </div>
+      </div>
+
+      <!-- ── FAQs ───────────────────────────────────────── -->
+      <div class="support-panel" id="panel-faqs">
+        <div class="glass-panel section-card-sm">
+          <div class="card-border-shimmer"></div>
+          <div class="sh-compact" style="margin-bottom:16px;">
+            <div class="sh-compact-title">Frequently Asked Questions</div>
+          </div>
+          <div id="faq-list"><!-- rendered by JS --></div>
+        </div>
+      </div>
+
+      <!-- ── AI CHATBOT ─────────────────────────────────── -->
+      <div class="support-panel" id="panel-ai-chat">
+        <div class="glass-panel section-card-sm">
+          <div class="card-border-shimmer"></div>
+          <div class="sh-compact" style="margin-bottom:16px;">
+            <div class="sh-compact-title">AI Chatbot</div>
+            <span class="badge badge-available" style="font-size:0.65rem;">Powered by AI</span>
+          </div>
+          <div class="glass-panel" style="border-radius:12px;overflow:hidden;">
+            <div class="chat-messages" id="ai-messages">
+              <div class="chat-bubble bot">🤖 Hello! I'm the BROHOOD AI Assistant. I can help you with fleet status, booking issues, wallet queries, and more. What do you need?</div>
+            </div>
+            <div style="padding:12px 16px;border-top:1px solid var(--glass-border);display:flex;gap:8px;">
+              <input type="text" class="form-input" id="ai-input" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter')sendAIMessage()" style="flex:1;">
+              <button class="btn btn-primary btn-sm" onclick="sendAIMessage()">
+                <i data-lucide="send" style="width:13px;height:13px;"></i>
+              </button>
+            </div>
+          </div>
+          <!-- Suggested prompts -->
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+            <button class="btn btn-secondary btn-xs" onclick="injectAIPrompt('How many bikes are currently available?')">Available bikes?</button>
+            <button class="btn btn-secondary btn-xs" onclick="injectAIPrompt('What is the pending wallet balance?')">Pending balance?</button>
+            <button class="btn btn-secondary btn-xs" onclick="injectAIPrompt('Show active bookings')">Active bookings</button>
+            <button class="btn btn-secondary btn-xs" onclick="injectAIPrompt('How do I approve a booking request?')">Approve booking?</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CONTACT SUPPORT ────────────────────────────── -->
+      <div class="support-panel" id="panel-contact">
+        <div class="glass-panel section-card-sm">
+          <div class="card-border-shimmer"></div>
+          <div class="sh-compact" style="margin-bottom:16px;">
+            <div class="sh-compact-title">Contact Support</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+            <div class="glass-panel" style="padding:18px;border-radius:12px;display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:36px;height:36px;border-radius:10px;background:var(--sapphire-glow);color:var(--sapphire);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i data-lucide="mail" style="width:16px;height:16px;"></i>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.88rem;">Email Support</div>
+                <div style="font-size:0.78rem;color:var(--sapphire);margin-top:4px;">support@brohood.in</div>
+                <div style="font-size:0.7rem;color:var(--text-muted);margin-top:2px;">Reply within 2 hours</div>
+              </div>
+            </div>
+            <div class="glass-panel" style="padding:18px;border-radius:12px;display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:36px;height:36px;border-radius:10px;background:var(--emerald-glow);color:var(--emerald);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i data-lucide="phone" style="width:16px;height:16px;"></i>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.88rem;">Phone Support</div>
+                <div style="font-size:0.78rem;color:var(--emerald);margin-top:4px;">+91 800-BROHOOD</div>
+                <div style="font-size:0.7rem;color:var(--text-muted);margin-top:2px;">Mon–Sat 9AM–9PM IST</div>
+              </div>
+            </div>
+            <div class="glass-panel" style="padding:18px;border-radius:12px;display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:36px;height:36px;border-radius:10px;background:var(--gold-glow);color:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i data-lucide="message-circle" style="width:16px;height:16px;"></i>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.88rem;">WhatsApp</div>
+                <div style="font-size:0.78rem;color:var(--gold);margin-top:4px;">+91 98765 00000</div>
+                <div style="font-size:0.7rem;color:var(--text-muted);margin-top:2px;">24/7 availability</div>
+              </div>
+            </div>
+            <div class="glass-panel" style="padding:18px;border-radius:12px;display:flex;gap:12px;align-items:flex-start;">
+              <div style="width:36px;height:36px;border-radius:10px;background:var(--amber-glow);color:var(--amber);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i data-lucide="map-pin" style="width:16px;height:16px;"></i>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.88rem;">Office</div>
+                <div style="font-size:0.78rem;color:var(--text-tertiary);margin-top:4px;">123 MG Road, Bengaluru</div>
+                <div style="font-size:0.7rem;color:var(--text-muted);margin-top:2px;">Karnataka 560001</div>
+              </div>
+            </div>
+          </div>
+          <!-- Contact form -->
+          <div style="font-weight:700;font-size:0.92rem;margin-bottom:14px;">Send a Message</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group"><label class="form-label">Your Name</label><input type="text" class="form-input" value="Commander Vishnu"></div>
+            <div class="form-group"><label class="form-label">Subject</label><input type="text" class="form-input" placeholder="How can we help?"></div>
+            <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Message</label><textarea class="form-input" rows="4" style="resize:vertical;" placeholder="Your message..."></textarea></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:14px;" onclick="showToast('Message Sent','Our team will reach out soon.','success');">
+            <i data-lucide="send" style="width:15px;height:15px;"></i> Send Message
+          </button>
+        </div>
+      </div>
+
+      <!-- ── TICKET HISTORY ─────────────────────────────── -->
+      <div class="support-panel" id="panel-history">
+        <div class="glass-panel section-card-sm">
+          <div class="card-border-shimmer"></div>
+          <div class="sh-compact" style="margin-bottom:16px;">
+            <div>
+              <div class="sh-compact-title">Ticket History</div>
+              <div class="sh-compact-sub">Past resolved and closed tickets</div>
+            </div>
+            <div style="position:relative;">
+              <i data-lucide="search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text-muted);"></i>
+              <input type="text" class="form-input" placeholder="Search history..." style="padding-left:30px;width:170px;font-size:0.8rem;" oninput="filterHistory(this.value)">
+            </div>
+          </div>
+          <div id="history-list"><!-- rendered by JS --></div>
+        </div>
+      </div>
+
+    </main>
+  </div><!-- /support-wrapper -->
+
+  <script type="module" src="./main.js"></script>
+  <script>
+    // ── Mock Data ─────────────────────────────────────────
+    const MOCK_TICKETS = [
+      { id:'TK-1021', subject:'Bike BH-004 not starting',          category:'Bike Condition', status:'open',     time:'2h ago',     by:'Meera Pillai' },
+      { id:'TK-1020', subject:'Payout delayed for 5 days',         category:'Payment Issue',  status:'pending',  time:'1d ago',     by:'Rohan Mehta'  },
+      { id:'TK-1019', subject:'App crash during booking',          category:'App Bug',        status:'resolved', time:'2d ago',     by:'Arjun Nair'   },
+      { id:'TK-1018', subject:'Wrong charge applied for overtime', category:'Billing',        status:'resolved', time:'4d ago',     by:'Priya Sharma'  },
+      { id:'TK-1017', subject:'Helmet missing from BH-002',        category:'Bike Condition', status:'open',     time:'5d ago',     by:'Suresh Kumar'  },
+    ];
+
+    const MOCK_DISPUTES = [
+      { id:'DS-041', subject:'Overcharged for BH-BK-1038',   status:'open',     user:'Rohan Mehta',  amount:'₹891', time:'2d ago' },
+      { id:'DS-040', subject:'Bike damaged during ride',      status:'open',     user:'Meera Pillai', amount:'₹2,400',time:'4d ago'},
+      { id:'DS-039', subject:'Booking not confirmed on time', status:'resolved', user:'Arjun Nair',   amount:'₹0',   time:'1wk ago'},
+    ];
+
+    const FAQS = [
+      { q:'How do I approve a booking request?',           a:'Navigate to Dashboard → Pending Requests section. Each pending booking has Approve (✓) and Reject (✗) quick-action buttons. You can also bulk-approve from the Bookings Log.' },
+      { q:'How long do payouts take?',                     a:'Payouts are processed within 1–2 business days after you initiate a withdrawal. Bank transfer times may vary by your bank. UPI transfers are usually instant.' },
+      { q:'What does "Pending Clearance" mean in Wallet?', a:'When a ride completes, the earnings are held for 24–48 hours as a safety buffer before becoming available. This is a standard policy to handle any disputes.' },
+      { q:'How do I unlock a bike remotely?',              a:'From the Fleet table, click the "Unlock" button next to the bike. This sends an IoT command to the bike\'s lock module. Ensure the bike has a connected IoT device.' },
+      { q:'Can I mark a bike as under maintenance?',       a:'Yes — in the Fleet table, click the bike\'s status badge or use the Actions menu. Change status to "Maintenance" to hide it from the renter-facing app.' },
+      { q:'How do I raise a damage report?',               a:'Go to Support Center → Damage Report. Select the bike, describe the damage, upload photos, and submit. The maintenance team will be notified immediately.' },
+      { q:'What are IoT alerts?',                          a:'IoT alerts appear when a tracker-equipped bike loses connectivity, has critically low battery, or is in an unexpected location. Resolve them from the IoT Device Status section.' },
+    ];
+
+    const HISTORY_ALL = [
+      { id:'TK-1016', subject:'Payment issue resolved',       status:'resolved', time:'1 wk ago',  by:'Suresh Kumar' },
+      { id:'TK-1015', subject:'Bike BH-003 GPS issues',       status:'closed',   time:'2 wks ago', by:'Admin'       },
+      { id:'TK-1014', subject:'User account reset request',   status:'resolved', time:'3 wks ago', by:'Priya Sharma' },
+      { id:'TK-1013', subject:'App login error',              status:'closed',   time:'1 mo ago',  by:'Arjun Nair'  },
+    ];
+
+    let ticketFilter  = 'all';
+    let historySearch = '';
+
+    // ── Panel switcher ────────────────────────────────────
+    function showPanel(name, linkEl) {
+      document.querySelectorAll('.support-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.support-sidebar .sidebar-item').forEach(a => a.classList.remove('active'));
+      const panel = document.getElementById('panel-' + name);
+      if (panel) panel.classList.add('active');
+      if (linkEl) linkEl.classList.add('active');
+    }
+
+    // ── Tickets ───────────────────────────────────────────
+    function filterTickets(status, btn) {
+      ticketFilter = status;
+      document.querySelectorAll('#panel-tickets .tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTickets();
+    }
+
+    function renderTickets() {
+      const el   = document.getElementById('ticket-list');
+      const data = ticketFilter === 'all' ? MOCK_TICKETS : MOCK_TICKETS.filter(t => t.status === ticketFilter);
+      if (!data.length) { el.innerHTML = '<div class="empty-state" style="padding:20px;"><p>No tickets of this type</p></div>'; return; }
+      const statusCls = { open:'badge-riding', pending:'badge-reserved', resolved:'badge-available' };
+      el.innerHTML = data.map(t => `
+        <div class="ticket-row">
+          <div style="width:36px;height:36px;border-radius:9px;background:var(--sapphire-glow);color:var(--sapphire);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i data-lucide="ticket" style="width:15px;height:15px;"></i>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--sapphire);">${t.id}</span>
+              <span class="badge ${statusCls[t.status]||'badge-maintenance'}" style="font-size:0.6rem;">${t.status}</span>
+            </div>
+            <div style="font-weight:600;font-size:0.88rem;margin-top:2px;">${t.subject}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">${t.category} · by ${t.by} · ${t.time}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-secondary btn-xs" onclick="showToast('Ticket ${t.id}','Ticket detail view — coming soon.','info')">
+              <i data-lucide="eye" style="width:11px;height:11px;"></i> View
+            </button>
+            ${t.status !== 'resolved' ? `<button class="btn btn-emerald btn-xs" onclick="resolveTicket('${t.id}')"><i data-lucide="check" style="width:11px;height:11px;"></i> Resolve</button>` : ''}
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    function resolveTicket(id) {
+      const t = MOCK_TICKETS.find(t => t.id === id);
+      if (t) t.status = 'resolved';
+      renderTickets();
+      showToast('Ticket Resolved', `${id} has been marked as resolved.`, 'success');
+    }
+
+    function showNewTicketForm()  { document.getElementById('new-ticket-form').style.display = 'block'; }
+    function hideNewTicketForm()  { document.getElementById('new-ticket-form').style.display = 'none';  }
+    function submitTicket() {
+      const subj = document.getElementById('ticket-subject').value.trim();
+      if (!subj) { showToast('Required', 'Please enter a subject.', 'error'); return; }
+      MOCK_TICKETS.unshift({ id:'TK-1022', subject:subj, category:document.getElementById('ticket-category').value, status:'open', time:'Just now', by:'Admin' });
+      hideNewTicketForm();
+      renderTickets();
+      showToast('Ticket Created', `Your ticket has been created and assigned.`, 'success');
+    }
+
+    // ── Disputes ──────────────────────────────────────────
+    function renderDisputes() {
+      const el = document.getElementById('dispute-list');
+      if (!el) return;
+      const statusCls = { open:'badge-riding', resolved:'badge-available' };
+      el.innerHTML = MOCK_DISPUTES.map(d => `
+        <div class="dispute-row">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--amber);">${d.id}</span>
+              <span class="badge ${statusCls[d.status]||'badge-maintenance'}" style="font-size:0.6rem;">${d.status}</span>
+            </div>
+            <div style="font-weight:600;font-size:0.88rem;margin-top:2px;">${d.subject}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">by ${d.user} · ${d.time}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-family:var(--font-mono);font-size:0.88rem;color:var(--gold);font-weight:700;">${d.amount}</div>
+            <div style="display:flex;gap:5px;margin-top:6px;">
+              ${d.status==='open'?`
+                <button class="btn btn-emerald btn-xs" onclick="resolveDispute('${d.id}')"><i data-lucide="check" style="width:11px;height:11px;"></i> Resolve</button>
+                <button class="btn btn-danger btn-xs" onclick="showToast('Escalated','${d.id} escalated to senior team.','warning')"><i data-lucide="alert-triangle" style="width:11px;height:11px;"></i></button>`
+              : '<span style="font-size:0.7rem;color:var(--text-muted);">Closed</span>'}
+            </div>
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    function resolveDispute(id) {
+      const d = MOCK_DISPUTES.find(d => d.id === id);
+      if (d) d.status = 'resolved';
+      renderDisputes();
+      showToast('Dispute Resolved', `${id} has been marked as resolved.`, 'success');
+    }
+
+    // ── FAQs ──────────────────────────────────────────────
+    function renderFAQs() {
+      const el = document.getElementById('faq-list');
+      if (!el) return;
+      el.innerHTML = FAQS.map((f,i) => `
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(${i})">
+            <span>${f.q}</span>
+            <i data-lucide="chevron-down" class="faq-chevron" id="faq-chevron-${i}" style="width:16px;height:16px;color:var(--text-muted);"></i>
+          </div>
+          <div class="faq-a" id="faq-a-${i}">
+            <div class="faq-a-inner">${f.a}</div>
+          </div>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    function toggleFAQ(i) {
+      const ans  = document.getElementById('faq-a-' + i);
+      const chev = document.getElementById('faq-chevron-' + i);
+      const open = ans.classList.toggle('open');
+      if (chev) chev.classList.toggle('open', open);
+    }
+
+    // ── Ticket History ────────────────────────────────────
+    function filterHistory(q) {
+      historySearch = q.toLowerCase();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const el   = document.getElementById('history-list');
+      if (!el) return;
+      const data = historySearch
+        ? HISTORY_ALL.filter(h => h.subject.toLowerCase().includes(historySearch) || h.id.toLowerCase().includes(historySearch))
+        : HISTORY_ALL;
+      if (!data.length) { el.innerHTML = '<div class="empty-state" style="padding:20px;"><p>No results found</p></div>'; return; }
+      const statusCls = { resolved:'badge-available', closed:'badge-maintenance' };
+      el.innerHTML = data.map(h => `
+        <div class="ticket-row">
+          <div style="width:36px;height:36px;border-radius:9px;background:var(--emerald-glow);color:var(--emerald);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i data-lucide="check-circle" style="width:15px;height:15px;"></i>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--sapphire);">${h.id}</span>
+              <span class="badge ${statusCls[h.status]||'badge-available'}" style="font-size:0.6rem;">${h.status}</span>
+            </div>
+            <div style="font-weight:600;font-size:0.88rem;margin-top:2px;">${h.subject}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">by ${h.by} · ${h.time}</div>
+          </div>
+          <button class="btn btn-secondary btn-xs" onclick="showToast('Ticket ${h.id}','History detail view — coming soon.','info')">
+            <i data-lucide="eye" style="width:11px;height:11px;"></i>
+          </button>
+        </div>`).join('');
+      lucide.createIcons();
+    }
+
+    // ── Live Chat ─────────────────────────────────────────
+    const BOT_REPLIES = [
+      'Got it! Let me check that for you...',
+      'I can see the issue. Our team will be with you shortly.',
+      'Thanks for the details! This has been logged for review.',
+      'I\'ve escalated this to our technical team. ETA: 30 minutes.',
+      'Please check the relevant section on your Admin Dashboard for real-time updates.',
+    ];
+    let botIdx = 0;
+
+    function sendChatMessage() {
+      const input   = document.getElementById('chat-input');
+      const messages = document.getElementById('chat-messages');
+      const msg     = input.value.trim();
+      if (!msg) return;
+      messages.innerHTML += `<div class="chat-bubble user">${msg}</div>`;
+      input.value = '';
+      messages.scrollTop = messages.scrollHeight;
+      setTimeout(() => {
+        messages.innerHTML += `<div class="chat-bubble bot">${BOT_REPLIES[botIdx++ % BOT_REPLIES.length]}</div>`;
+        messages.scrollTop  = messages.scrollHeight;
+      }, 1000);
+    }
+
+    // ── AI Chatbot ────────────────────────────────────────
+    const AI_REPLIES = {
+      'available': 'Currently, <strong>3 bikes are available</strong>: BH-001 Volt E-Scoot, BH-005 Apex Sports, BH-007 Comet Glide. Would you like details on any?',
+      'pending':   'Your wallet has <strong>₹820 pending clearance</strong> (held 24–48 hrs). Available balance is ₹4,820.',
+      'bookings':  'There are <strong>2 active rides</strong> right now: BH-BK-1042 (Suresh Kumar) and BH-BK-1041 (Priya Sharma).',
+      'approve':   'To approve a booking: go to Dashboard → Pending Requests section → click the ✓ (green check) button next to the booking.',
+      default:     '🤔 I\'m analyzing your query... For this, I recommend checking the relevant section on your Dashboard. Can I help with something more specific?',
+    };
+
+    function injectAIPrompt(text) {
+      document.getElementById('ai-input').value = text;
+      sendAIMessage();
+    }
+
+    function sendAIMessage() {
+      const input    = document.getElementById('ai-input');
+      const messages = document.getElementById('ai-messages');
+      const msg      = input.value.trim();
+      if (!msg) return;
+      messages.innerHTML += `<div class="chat-bubble user">${msg}</div>`;
+      input.value = '';
+      messages.scrollTop = messages.scrollHeight;
+      setTimeout(() => {
+        const lower = msg.toLowerCase();
+        let reply = AI_REPLIES.default;
+        if (lower.includes('available') || lower.includes('bike')) reply = AI_REPLIES['available'];
+        else if (lower.includes('pending') || lower.includes('balance') || lower.includes('wallet')) reply = AI_REPLIES['pending'];
+        else if (lower.includes('booking') && lower.includes('active')) reply = AI_REPLIES['bookings'];
+        else if (lower.includes('approve') || lower.includes('approval')) reply = AI_REPLIES['approve'];
+        messages.innerHTML += `<div class="chat-bubble bot">${reply}</div>`;
+        messages.scrollTop  = messages.scrollHeight;
+      }, 900);
+    }
+
+    // ── Theme Toggle ──────────────────────────────────────
+    document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isLight = document.body.classList.contains('light-theme');
+        document.body.classList.toggle('dark-theme', isLight);
+        document.body.classList.toggle('light-theme', !isLight);
+        localStorage.setItem('brohood_theme', isLight ? 'dark' : 'light');
+        document.querySelectorAll('.theme-icon').forEach(i => i.setAttribute('data-lucide', isLight ? 'sun' : 'moon'));
+        lucide.createIcons();
+      });
+    });
+    const saved = localStorage.getItem('brohood_theme');
+    if (saved === 'light') { document.body.classList.remove('dark-theme'); document.body.classList.add('light-theme'); }
+
+    // ── Toast ──────────────────────────────────────────────
+    function showToast(title, message, type) {
+      const container = document.getElementById('toast-container');
+      const icons = { success:'check-circle', error:'x-circle', info:'info', warning:'alert-triangle' };
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.innerHTML = `<div class="toast-icon"><i data-lucide="${icons[type]||'info'}" style="width:18px;height:18px;"></i></div>
+        <div class="toast-body"><div class="toast-title">${title}</div>${message?`<div class="toast-msg">${message}</div>`:''}</div>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => { toast.classList.add('dismissing'); toast.addEventListener('animationend', () => toast.remove(), {once:true}); }, 3500);
+    }
+
+    // ── Custom Cursor ──────────────────────────────────────
+    const cursor = document.getElementById('custom-cursor');
+    const ring   = document.getElementById('custom-cursor-ring');
+    let mx = -200, my = -200, rx = -200, ry = -200;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      if (cursor) { cursor.style.left = mx+'px'; cursor.style.top = my+'px'; }
+    });
+    (function ar() { rx+=(mx-rx)*0.15; ry+=(my-ry)*0.15; if(ring){ring.style.left=rx+'px';ring.style.top=ry+'px';} requestAnimationFrame(ar); })();
+
+    // ── Init ──────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTickets();
+      renderDisputes();
+      renderFAQs();
+      renderHistory();
+      lucide.createIcons();
+
+      setTimeout(() => {
+        document.querySelectorAll('button, a').forEach(el => {
+          el.addEventListener('mouseenter', () => ring?.classList.add('hovering'));
+          el.addEventListener('mouseleave', () => ring?.classList.remove('hovering'));
+        });
+      }, 400);
+    });
+  </script>
+</body>
+</html>
