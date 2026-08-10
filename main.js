@@ -63,12 +63,17 @@ function updateThemeIcon(theme) {
 const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
 applyTheme(savedTheme);
 
-// Wire all toggle buttons
+// Wire all toggle buttons safely without duplication
 document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const current = document.body.classList.contains('light-theme') ? 'light' : 'dark';
-    applyTheme(current === 'light' ? 'dark' : 'light');
-  });
+  // Remove any inline onclick or existing listeners if necessary, or check if we already wired it
+  if (!btn.dataset.wired) {
+    btn.dataset.wired = "true";
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const current = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    });
+  }
 });
 
 // ── Toast Notification System ──────────────────────────────

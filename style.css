@@ -239,8 +239,8 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
   width: 8px; height: 8px;
   background: var(--text-primary);
   border-radius: 50%;
-  pointer-events: none;
-  z-index: var(--z-cursor);
+  pointer-events: none !important;
+  z-index: 2147483647 !important;
   transform: translate(-50%, -50%);
   transition: transform 0.1s ease, opacity 0.2s ease;
 }
@@ -250,8 +250,8 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
   width: 32px; height: 32px;
   border: 1.5px solid var(--text-tertiary);
   border-radius: 50%;
-  pointer-events: none;
-  z-index: var(--z-cursor);
+  pointer-events: none !important;
+  z-index: 2147483647 !important;
   transform: translate(-50%, -50%);
   transition: width 0.35s ease, height 0.35s ease, border-color 0.3s ease,
               transform 0.12s ease, opacity 0.2s ease;
@@ -495,29 +495,42 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
   backdrop-filter: blur(25px);
   -webkit-backdrop-filter: blur(25px);
   border-right: 1px solid var(--glass-border);
-  padding: 24px 0;
+  padding: 16px 0;                      /* even padding, header handled by flex layout */
   display: flex;
   flex-direction: column;
   gap: 4px;
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  height: 100%;
+  /* NOT position:fixed — lives as a flex column in .app-body */
+  flex-shrink: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  z-index: 200;
-  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter 0.3s;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              background 0.3s ease,
+              backdrop-filter 0.3s ease,
+              box-shadow 0.3s ease;
 }
 
+/* FIX 3: Translucent background instead of solid on expand */
 .sidebar:hover {
   width: 240px;
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
+  background: rgba(10, 10, 15, 0.65);   /* FIX 3: translucent, not solid */
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
   box-shadow: 10px 0 40px rgba(0,0,0,0.5);
 }
 .light-theme .sidebar:hover {
+  background: rgba(247, 245, 242, 0.78); /* FIX 3: light theme translucent */
   box-shadow: 10px 0 40px rgba(0,0,0,0.06);
+}
+
+/* FIX 4: Brighten text when sidebar is expanded for legibility */
+.sidebar:hover .sidebar-dropdown-trigger {
+  color: var(--text-secondary);
+}
+.sidebar:hover .sidebar-subitem {
+  color: rgba(247, 245, 242, 0.82);
+}
+.light-theme .sidebar:hover .sidebar-subitem {
+  color: rgba(24, 24, 28, 0.80);
 }
 
 /* Sidebar icons inside a square box with fadeout style */
@@ -892,12 +905,12 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
    16. PAGE FADE-IN ANIMATION
    ============================================================ */
 .page-content {
-  animation: pageFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pageFadeIn 0.12s ease-out both;
 }
 
 @keyframes pageFadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 .stagger-1 { animation-delay: 0.05s; }
@@ -1205,11 +1218,10 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
    25. RESPONSIVE
    ============================================================ */
 @media (max-width: 1024px) {
-  .sidebar { width: 200px; }
+  /* Sidebar width handled by index.html inline styles per layout mode */
 }
 
 @media (max-width: 768px) {
-  .sidebar { display: none; }
   .navbar  { padding: 0 16px; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -1293,6 +1305,7 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
   background: linear-gradient(135deg, var(--sapphire), var(--sapphire-glow));
   border: 2px solid var(--glass-border);
   display: flex;
+  overflow: hidden;
   align-items: center;
   justify-content: center;
   font-size: 0.9rem;
@@ -1498,6 +1511,7 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
   border-radius: 50%;
   background: linear-gradient(135deg, var(--sapphire), var(--sapphire-glow));
   display: flex;
+  overflow: hidden;
   align-items: center;
   justify-content: center;
   font-weight: 700;
@@ -2179,9 +2193,10 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
   padding: 11px 20px;
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--text-primary); /* Bold colored properly as requested */
+  color: var(--text-primary);
   cursor: none;
-  transition: var(--transition-fast);
+  /* FIX 2: explicit smooth transition on hover states */
+  transition: background 0.2s ease-in-out, color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
   border-radius: 10px;
   margin: 0 10px;
   width: calc(100% - 20px);
@@ -2190,6 +2205,7 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
 .sidebar-dropdown-trigger:hover {
   background: var(--glass-bg-hover);
   color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--glass-border-hover);
 }
 .sidebar-dropdown-trigger.active {
   color: var(--sapphire);
@@ -2216,13 +2232,15 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
   font-weight: 500;
   color: var(--text-tertiary);
   cursor: none;
-  transition: var(--transition-fast);
+  /* FIX 2: smooth hover transition */
+  transition: background 0.2s ease-in-out, color 0.2s ease-in-out, padding-left 0.15s ease-in-out;
   border-radius: 8px;
   margin-right: 10px;
 }
 .sidebar-subitem:hover {
   background: var(--glass-bg-hover);
   color: var(--text-primary);
+  padding-left: 22px;
 }
 .sidebar-subitem.active {
   background: rgba(99, 132, 255, 0.08);
@@ -2237,10 +2255,27 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
 }
 
 /* Collapsible sidebar behaviour */
-.sidebar:not(:hover) .sidebar-text,
-.sidebar:not(:hover) .dropdown-chevron,
-.sidebar:not(:hover) .sidebar-submenu {
+.sidebar:not(:hover):not(.open) .sidebar-text,
+.sidebar:not(:hover):not(.open) .dropdown-chevron,
+.sidebar:not(:hover):not(.open) .sidebar-submenu {
   display: none !important;
+}
+
+/* Sidebar Backdrop overlay for mobile drawer */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 199;                          /* Sits just behind sidebar */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.sidebar-backdrop.open {
+  opacity: 1;
+  pointer-events: all;
 }
 
 /* Popover blur enhancement */
@@ -2255,5 +2290,40 @@ h5, h6          { font-family: var(--font-sans);  font-weight: 600; line-height:
   box-shadow: 0 24px 60px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06) !important;
 }
 
+/* Calendar Date Input Indicators */
+.dark-theme input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) !important;
+  opacity: 0.8 !important;
+  cursor: pointer !important;
+  transition: opacity 0.2s ease;
+}
+.dark-theme input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1 !important;
+}
+input[type="date"] {
+  position: relative;
+  cursor: pointer;
+}
 
 
+/* ============================================================
+   NOTIFICATION ROW HIGHLIGHT
+   Flashes the targeted row for 3 seconds after notif click
+   ============================================================ */
+@keyframes notifFlash {
+  0%   { background: transparent; box-shadow: none; }
+  15%  { background: hsla(217, 91%, 60%, 0.22); box-shadow: inset 0 0 0 2px hsla(217,91%,60%,0.55); }
+  50%  { background: hsla(217, 91%, 60%, 0.14); box-shadow: inset 0 0 0 2px hsla(217,91%,60%,0.35); }
+  85%  { background: hsla(217, 91%, 60%, 0.10); box-shadow: inset 0 0 0 1px hsla(217,91%,60%,0.2); }
+  100% { background: transparent; box-shadow: none; }
+}
+
+tr.notif-highlight {
+  animation: notifFlash 3s ease-in-out forwards;
+  border-radius: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+tr.notif-highlight td:first-child { border-radius: 10px 0 0 10px; }
+tr.notif-highlight td:last-child  { border-radius: 0 10px 10px 0; }
